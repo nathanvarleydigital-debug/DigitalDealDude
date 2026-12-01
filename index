@@ -1,0 +1,117 @@
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  PhoneCall,
+  PhoneOff,
+  Mic,
+  MicOff,
+  Video,
+  VideoOff,
+  Sparkles,
+  Wand2,
+  Layers3,
+  Radio,
+  Smile,
+  Zap,
+  SlidersHorizontal,
+  Volume2,
+  Camera,
+  UserRound,
+  ScanFace,
+  Flame,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+
+const funnyStickers = [
+  "😂 LOL MODE",
+  "✨ MAIN CHARACTER",
+  "🚀 TURBO CHARM",
+  "🎉 CHAOS CAM",
+  "😎 HERO FILTER",
+  "💥 MAX VIBES",
+];
+
+const contacts = [
+  { name: "Alex Zero", status: "Available", handle: "@alexzero" },
+  { name: "Sky Redwood", status: "Online", handle: "@skyredwood" },
+  { name: "Nova Pulse", status: "Ready", handle: "@novapulse" },
+];
+
+function cn(...classes) {
+  return classes.filter(Boolean).join(" ");
+}
+
+function makeChirp() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  const ctx = new AudioCtx();
+  const now = ctx.currentTime;
+
+  const play = (freq, start, duration, gainValue = 0.08) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = freq;
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, start);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.45, start + duration);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.02);
+  };
+
+  play(820, now, 0.12, 0.07);
+  play(1180, now + 0.1, 0.1, 0.06);
+  play(1540, now + 0.2, 0.12, 0.05);
+
+  setTimeout(() => ctx.close(), 900);
+}
+
+function HoloGlow({ className = "" }) {
+  return <div className={cn("pointer-events-none absolute rounded-full blur-3xl opacity-40", className)} />;
+}
+
+function Sticker({ label, active }) {
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: active ? 1 : 0.65, y: 0, scale: active ? 1 : 0.98 }}
+      className={cn(
+        "rounded-full border px-3 py-1.5 text-xs font-medium tracking-wide backdrop-blur-xl",
+        active
+          ? "border-fuchsia-300/40 bg-fuchsia-400/15 text-fuchsia-100 shadow-[0_0_24px_rgba(217,70,239,0.2)]"
+          : "border-white/10 bg-white/5 text-slate-300"
+      )}
+    >
+      {label}
+    </motion.div>
+  );
+}
+
+export default function ZeroFoundationHoloCallDashboard() {
+  const localVideoRef = useRef(null);
+  const streamRef = useRef(null);
+  const [cameraOn, setCameraOn] = useState(true);
+  const [micOn, setMicOn] = useState(true);
+  const [glow, setGlow] = useState([70]);
+  const [blur, setBlur] = useState([0]);
+  const [saturate, setSaturate] = useState([120]);
+  const [pulse, setPulse] = useState([55]);
+  const [remoteReady, setRemoteReady] = useState(false);
+  const [isCalling, setIsCalling] = useState(false);
+  const [selectedSticker, setSelectedSticker] = useState(funnyStickers[1]);
+  const [hologramMode, setHologramMode] = useState(true);
