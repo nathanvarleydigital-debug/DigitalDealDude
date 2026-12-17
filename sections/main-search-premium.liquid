@@ -1,0 +1,102 @@
+<section class="page-width search-main search-main-premium">
+  <header class="search-hero">
+    <p class="eyebrow">A GOOD THING IS OUT THERE</p>
+    <h1>Find your next <em>favorite.</em></h1>
+    <p>Search the DigitalDealDude shelves for tools, templates, and inspiration.</p>
+    <form class="search-page-form search-page-form-premium" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="visually-hidden" for="SearchPageInput">Search products</label>
+      <span class="search-input-icon">{% render 'icon', name: 'search' %}</span>
+      <input id="SearchPageInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Try “templates”, “audio”, or “focus”">
+      <input type="hidden" name="options[prefix]" value="last">
+      <input type="hidden" name="type" value="product">
+      <button class="button button-dark" type="submit">Search {% render 'icon', name: 'arrow' %}</button>
+    </form>
+  </header>
+
+  {% if search.performed %}
+    {% paginate search.results by section.settings.products_per_page %}
+      {% assign product_results = search.results | where: 'object_type', 'product' %}
+      {% assign encoded_search_terms = search.terms | url_encode %}
+      {% capture search_clear_url %}{{ routes.search_url }}?q={{ encoded_search_terms }}&type=product{% endcapture %}
+      {% assign active_filter_count = 0 %}
+      {% for filter in search.filters %}
+        {% assign active_filter_count = active_filter_count | plus: filter.active_values.size %}
+        {% if filter.type == 'price_range' %}
+          {% if filter.min_value.value != blank or filter.max_value.value != blank %}
+            {% assign active_filter_count = active_filter_count | plus: 1 %}
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+      <form class="catalog-form" id="SearchFilters" method="get" action="{{ routes.search_url }}" data-filter-form>
+        <input type="hidden" name="q" value="{{ search.terms | escape }}">
+        <input type="hidden" name="type" value="product">
+        <input type="hidden" name="options[prefix]" value="last">
+        <div class="catalog-toolbar">
+          <div class="catalog-results"><span class="catalog-results-number">{{ search.results_count }}</span><span>results for <strong>“{{ search.terms | escape }}”</strong></span></div>
+          <div class="catalog-toolbar-controls">
+            {% if search.filters.size > 0 %}
+              <button class="mobile-facets-toggle" type="button" aria-expanded="false" aria-controls="SearchFacetPanel" data-mobile-facets-toggle>
+                <span aria-hidden="true">☷</span> Filter{% if active_filter_count > 0 %} <span class="facet-active-count">{{ active_filter_count }}</span>{% endif %}
+              </button>
+            {% endif %}
+            {% if search.sort_options.size > 1 %}
+              <label class="catalog-sort">
+                <span>Sort by</span>
+                <select name="sort_by" aria-label="Sort search results" data-sort-select>
+                  {% for option in search.sort_options %}
+                    <option value="{{ option.value | escape }}" {% if option.value == search.sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+                  {% endfor %}
+                </select>
+                <span class="catalog-sort-chevron" aria-hidden="true">⌄</span>
+              </label>
+            {% endif %}
+          </div>
+        </div>
+        {% if search.filters.size > 0 %}
+          {% for filter in search.filters %}
+            {% for value in filter.active_values %}
+              <a class="active-filter-chip" href="{{ value.url_to_remove }}">{{ filter.label | escape }}: {{ value.label | escape }} <span aria-hidden="true">×</span></a>
+            {% endfor %}
+          {% endfor %}
+        {% endif %}
+      </form>
+      <div class="catalog-layout{% if search.filters.size == 0 %} catalog-layout-no-facets{% endif %}">
+        {% if search.filters.size > 0 %}
+          <aside class="catalog-sidebar" id="SearchFacetPanel">
+            {% render 'facets', filters: search.filters, results: search, clear_url: search_clear_url, form_id: 'SearchFilters' %}
+            <button class="button button-dark facet-apply" type="submit" form="SearchFilters">Update results</button>
+          </aside>
+        {% endif %}
+        <div class="catalog-content">
+          {% if product_results.size > 0 %}
+            <div class="product-grid product-grid-catalog">
+              {% for product in product_results %}
+                {% render 'product-card-premium', product: product %}
+              {% endfor %}
+            </div>
+            {% if paginate.pages > 1 %}
+              <nav class="pagination pagination-catalog" role="navigation" aria-label="Pagination">
+                {% if paginate.previous %}<a class="pagination-arrow" href="{{ paginate.previous.url }}" aria-label="Previous page">←</a>{% endif %}
+                {% for part in paginate.parts %}
+                  {% if part.is_link %}<a class="pagination-page" href="{{ part.url }}">{{ part.title }}</a>{% else %}<span class="pagination-page{% if part.title == paginate.current_page %} is-current{% endif %}">{{ part.title }}</span>{% endif %}
+                {% endfor %}
+                {% if paginate.next %}<a class="pagination-arrow" href="{{ paginate.next.url }}" aria-label="Next page">→</a>{% endif %}
+              </nav>
+            {% endif %}
+          {% else %}
+            <div class="catalog-empty"><span class="empty-collection-mark">✳</span><h2>No matches this time.</h2><p>Try a different search and we’ll take another look.</p><a class="button button-dark" href="{{ routes.all_products_collection_url }}">Browse all the good stuff</a></div>
+          {% endif %}
+        </div>
+      </div>
+    {% endpaginate %}
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Search results",
+  "settings": [
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 4, "max": 24, "step": 4, "default": 12 }
+  ]
+}
+{% endschema %}

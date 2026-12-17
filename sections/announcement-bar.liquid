@@ -1,0 +1,19 @@
+{% if section.settings.message != blank %}
+  <div class="announcement-bar">
+    <p>{{ section.settings.message | escape }}</p>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": [
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Message",
+      "default": "GOOD STUFF, BETTER PRICES ✳ FREEBIES WITH EVERY ORDER"
+    }
+  ]
+}
+{% endschema %}

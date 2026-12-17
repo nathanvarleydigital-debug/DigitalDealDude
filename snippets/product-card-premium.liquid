@@ -1,0 +1,52 @@
+{% assign secondary_image = product.images[1] %}
+<article class="product-card product-card-premium">
+  <div class="product-card-media">
+    <a href="{{ product.url }}" class="product-card-image-link" aria-label="View {{ product.title | escape }}">
+      {% if product.featured_image %}
+        {{ product.featured_image | image_url: width: 900 | image_tag: class: 'product-card-image', widths: '360, 540, 720, 900', sizes: '(min-width: 1200px) 25vw, (min-width: 700px) 33vw, 50vw', loading: 'lazy', alt: product.featured_image.alt | default: product.title }}
+        {% if secondary_image %}
+          {{ secondary_image | image_url: width: 900 | image_tag: class: 'product-card-image product-card-image-secondary', widths: '360, 540, 720, 900', sizes: '(min-width: 1200px) 25vw, (min-width: 700px) 33vw, 50vw', loading: 'lazy', alt: secondary_image.alt | default: product.title }}
+        {% endif %}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'product-card-image placeholder-image' }}
+      {% endif %}
+    </a>
+    <div class="product-card-badges">
+      {% if product.compare_at_price > product.price %}
+        <span class="product-badge product-badge-sale">Save {{ product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round }}%</span>
+      {% elsif product.tags contains 'Bestseller' %}
+        <span class="product-badge">Bestseller</span>
+      {% elsif product.tags contains 'New' %}
+        <span class="product-badge">Just dropped</span>
+      {% endif %}
+      {% unless product.available %}<span class="product-badge product-badge-sold">Sold out</span>{% endunless %}
+    </div>
+    {% if product.available %}
+      {% if product.has_only_default_variant %}
+        <form class="quick-add quick-add-premium" method="post" action="{{ routes.cart_add_url }}">
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button type="submit" class="button button-light button-small">Quick add <span aria-hidden="true">+</span></button>
+        </form>
+      {% else %}
+        <a class="quick-add quick-add-premium quick-add-options button button-light button-small" href="{{ product.url }}">Choose options <span aria-hidden="true">→</span></a>
+      {% endif %}
+    {% endif %}
+  </div>
+  <div class="product-card-info product-card-info-premium">
+    <div class="product-card-copy">
+      {% if product.type != blank %}<p class="eyebrow product-type">{{ product.type | escape }}</p>{% endif %}
+      <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+      {% if product.metafields.reviews.rating.value != blank %}
+        <div class="product-rating" aria-label="{{ product.metafields.reviews.rating.value.rating }} out of 5 stars">
+          <span aria-hidden="true">★</span>
+          <span>{{ product.metafields.reviews.rating.value.rating | round: 1 }}</span>
+          {% if product.metafields.reviews.rating_count != blank %}<span class="product-rating-count">({{ product.metafields.reviews.rating_count }})</span>{% endif %}
+        </div>
+      {% elsif product.tags contains 'Bestseller' %}
+        <div class="product-rating"><span aria-hidden="true">✳</span><span>Maker favorite</span></div>
+      {% endif %}
+    </div>
+    {% render 'price', product: product %}
+  </div>
+</article>

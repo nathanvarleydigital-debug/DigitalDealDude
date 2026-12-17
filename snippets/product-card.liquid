@@ -1,0 +1,30 @@
+<article class="product-card">
+  <div class="product-card-media">
+    <a href="{{ product.url }}" class="product-card-image-link" aria-label="{{ product.title | escape }}">
+      {% if product.featured_image %}
+        {{ product.featured_image | image_url: width: 900 | image_tag: class: 'product-card-image', widths: '360, 540, 720, 900', sizes: '(min-width: 1000px) 25vw, (min-width: 650px) 50vw, 100vw', loading: 'lazy', alt: product.featured_image.alt | default: product.title }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'product-card-image placeholder-image' }}
+      {% endif %}
+    </a>
+    {% if product.tags contains 'Bestseller' %}
+      <span class="product-badge">Bestseller</span>
+    {% elsif product.available == false %}
+      <span class="product-badge">Sold out</span>
+    {% endif %}
+    {% if product.available %}
+      <form class="quick-add" method="post" action="{{ routes.cart_add_url }}">
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="button button-light button-small">Add to bag <span aria-hidden="true">+</span></button>
+      </form>
+    {% endif %}
+  </div>
+  <div class="product-card-info">
+    <div>
+      {% if product.type != blank %}<p class="eyebrow product-type">{{ product.type | escape }}</p>{% endif %}
+      <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+    </div>
+    {% render 'price', product: product %}
+  </div>
+</article>

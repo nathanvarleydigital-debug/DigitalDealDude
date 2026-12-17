@@ -1,0 +1,44 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "eyebrow": "YOUR NEXT FAVORITE THING IS HERE",
+        "heading": "Big ideas.",
+        "heading_accent": "Little prices.",
+        "text": "Digital goods for people making cool things. Thoughtfully picked, easy on the wallet, and ready when you are.",
+        "button_label": "Find your next thing",
+        "button_link": "/collections/all",
+        "note": "In good company with makers everywhere."
+      }
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "THE GOOD STUFF",
+        "heading": "Made for your next.",
+        "description": "Little upgrades for the things you love doing.",
+        "products_to_show": 4,
+        "show_view_all": true
+      }
+    },
+    "benefits": {
+      "type": "benefits",
+      "settings": {}
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "eyebrow": "OCCASIONALLY EXCELLENT EMAIL",
+        "heading": "A good deal in your inbox.",
+        "text": "New finds, creator stories, and little surprises. No noise, just the good stuff."
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "featured",
+    "benefits",
+    "newsletter"
+  ]
+}

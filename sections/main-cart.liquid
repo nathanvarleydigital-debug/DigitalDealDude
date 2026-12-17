@@ -1,0 +1,53 @@
+<section class="page-width cart-main">
+  <header class="cart-heading">
+    <p class="eyebrow">GOOD THINGS, RIGHT THIS WAY</p>
+    <h1>Your bag <span>({{ cart.item_count }})</span></h1>
+  </header>
+  {% if cart.item_count > 0 %}
+    <form action="{{ routes.cart_url }}" method="post" class="cart-form">
+      <div class="cart-items">
+        {% for item in cart.items %}
+          <article class="cart-item">
+            <a class="cart-item-image" href="{{ item.url }}">
+              {% if item.image %}
+                {{ item.image | image_url: width: 320 | image_tag: widths: '160, 240, 320', loading: 'lazy', alt: item.image.alt | default: item.product.title }}
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'placeholder-image' }}
+              {% endif %}
+            </a>
+            <div class="cart-item-info">
+              <p class="eyebrow">{{ item.product.type | default: 'DIGITAL GOOD' | escape }}</p>
+              <h2><a href="{{ item.url }}">{{ item.product.title | escape }}</a></h2>
+              {% unless item.product.has_only_default_variant %}<p class="cart-item-variant">{{ item.variant.title | escape }}</p>{% endunless %}
+              <label class="visually-hidden" for="CartQuantity-{{ item.key }}">Quantity for {{ item.product.title | escape }}</label>
+              <input id="CartQuantity-{{ item.key }}" class="quantity-input" type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric">
+              <a class="remove-link" href="{{ item.url_to_remove }}">Remove</a>
+            </div>
+            <strong class="cart-item-price">{{ item.final_line_price | money }}</strong>
+          </article>
+        {% endfor %}
+      </div>
+      <div class="cart-summary">
+        <div class="cart-summary-row"><span>Subtotal</span><strong>{{ cart.total_price | money }}</strong></div>
+        <p>Digital delivery is always free. Taxes calculated at checkout.</p>
+        <button class="button button-outline update-cart-button" type="submit" name="update">Update bag</button>
+        <button class="button button-dark checkout-button" type="submit" name="checkout">Continue to checkout {% render 'icon', name: 'arrow' %}</button>
+        <a class="continue-shopping" href="{{ routes.all_products_collection_url }}">Keep browsing</a>
+      </div>
+    </form>
+  {% else %}
+    <div class="cart-empty">
+      <span class="empty-collection-mark" aria-hidden="true">✳</span>
+      <h2>Your bag is taking a little break.</h2>
+      <p>Let’s find it something good to carry.</p>
+      <a class="button button-dark" href="{{ routes.all_products_collection_url }}">Explore the shop {% render 'icon', name: 'arrow' %}</a>
+    </div>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": []
+}
+{% endschema %}

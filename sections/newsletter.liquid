@@ -1,0 +1,29 @@
+<section class="newsletter-section">
+  <div class="page-width newsletter-inner">
+    <span class="newsletter-spark" aria-hidden="true">✳</span>
+    {% if section.settings.eyebrow != blank %}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+    <h2>{{ section.settings.heading | escape }}</h2>
+    {% if section.settings.text != blank %}<p class="newsletter-copy">{{ section.settings.text | escape }}</p>{% endif %}
+    {% form 'customer', class: 'newsletter-form' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <label class="visually-hidden" for="NewsletterEmail-{{ section.id }}">Email address</label>
+      <input id="NewsletterEmail-{{ section.id }}" type="email" name="contact[email]" value="{{ form.email }}" placeholder="Your email address" autocorrect="off" autocapitalize="off" autocomplete="email" required>
+      <button class="button button-dark" type="submit">Count me in {% render 'icon', name: 'arrow' %}</button>
+      {% if form.posted_successfully? %}<p class="form-message form-success">You’re on the list. Watch your inbox!</p>{% endif %}
+      {% if form.errors %}<div class="form-message form-error">{{ form.errors | default_errors }}</div>{% endif %}
+    {% endform %}
+    <p class="newsletter-fine-print">No spam. Unsubscribe whenever. Pinky promise.</p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "OCCASIONALLY EXCELLENT EMAIL" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A good deal in your inbox." },
+    { "type": "textarea", "id": "text", "label": "Description", "default": "New finds, creator stories, and little surprises. No noise, just the good stuff." }
+  ],
+  "presets": [{ "name": "Newsletter" }]
+}
+{% endschema %}

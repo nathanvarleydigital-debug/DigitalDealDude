@@ -1,0 +1,14 @@
+<section class="page-width error-page">
+  <span class="empty-collection-mark" aria-hidden="true">✳</span>
+  <p class="eyebrow">404 — WRONG TURN</p>
+  <h1>This page wandered off.</h1>
+  <p>The good stuff is still right where we left it.</p>
+  <a class="button button-dark" href="{{ routes.root_url }}">Back to the good stuff {% render 'icon', name: 'arrow' %}</a>
+</section>
+
+{% schema %}
+{
+  "name": "404 page",
+  "settings": []
+}
+{% endschema %}

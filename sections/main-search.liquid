@@ -1,0 +1,43 @@
+<section class="page-width search-main">
+  <header class="collection-heading">
+    <p class="eyebrow">FIND A GOOD THING</p>
+    <h1>Search</h1>
+    <form class="search-page-form" action="{{ routes.search_url }}" method="get" role="search">
+      <label class="visually-hidden" for="SearchPageInput">Search products</label>
+      <input id="SearchPageInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Templates, audio, guides…">
+      <input type="hidden" name="options[prefix]" value="last">
+      <button class="button button-dark" type="submit">Search {% render 'icon', name: 'search' %}</button>
+    </form>
+  </header>
+  {% if search.performed %}
+    <p class="search-results-count">{{ search.results_count }} results for “{{ search.terms | escape }}”</p>
+    {% paginate search.results by section.settings.products_per_page %}
+      {% assign product_results = search.results | where: 'object_type', 'product' %}
+      {% if product_results.size > 0 %}
+        <div class="product-grid">
+          {% for product in product_results %}
+            {% render 'product-card', product: product %}
+          {% endfor %}
+        </div>
+        {% if paginate.pages > 1 %}
+          <nav class="pagination" role="navigation" aria-label="Pagination">
+            {% if paginate.previous %}<a class="button button-outline" href="{{ paginate.previous.url }}">Previous</a>{% endif %}
+            <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+            {% if paginate.next %}<a class="button button-outline" href="{{ paginate.next.url }}">Next</a>{% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="empty-collection"><h2>No good stuff found (yet).</h2><p>Try another search. Your next favorite is out there.</p></div>
+      {% endif %}
+    {% endpaginate %}
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Search results",
+  "settings": [
+    { "type": "range", "id": "products_per_page", "label": "Products per page", "min": 4, "max": 24, "step": 4, "default": 12 }
+  ]
+}
+{% endschema %}
