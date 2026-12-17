@@ -1,0 +1,12 @@
+<section class="page-width content-page">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span>/</span><span>{{ page.title | escape }}</span></nav>
+  <header class="content-page-heading"><p class="eyebrow">{{ shop.name | escape }}</p><h1>{{ page.title | escape }}</h1></header>
+  <div class="rte content-page-body">{{ page.content }}</div>
+</section>
+
+{% schema %}
+{
+  "name": "Page content",
+  "settings": []
+}
+{% endschema %}

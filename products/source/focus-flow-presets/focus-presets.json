@@ -1,0 +1,48 @@
+{
+  "name": "Focus Flow Kit",
+  "version": "1.0.0",
+  "description": "Editable, app-agnostic work-session suggestions. Adjust every duration and break for your needs.",
+  "presets": [
+    {
+      "id": "start-small",
+      "name": "Start Small",
+      "best_for": "A task you are avoiding or a day when starting feels heavy",
+      "session_minutes": 15,
+      "break_minutes": 5,
+      "sessions_before_long_break": 2,
+      "setup": ["Write the next action as a verb", "Open only the file or tool needed", "Choose a stopping point you can reach"],
+      "end_prompt": "What moved forward? What is the next visible action?"
+    },
+    {
+      "id": "maker-block",
+      "name": "Maker Block",
+      "best_for": "Drafting, designing, building, or other focused creative work",
+      "session_minutes": 40,
+      "break_minutes": 10,
+      "sessions_before_long_break": 2,
+      "setup": ["Name one outcome for this block", "Gather references before the timer starts", "Keep essential accessibility and safety alerts available"],
+      "end_prompt": "What is complete enough to save or share?"
+    },
+    {
+      "id": "admin-sweep",
+      "name": "Admin Sweep",
+      "best_for": "Batchable email, scheduling, filing, and small follow-ups",
+      "session_minutes": 25,
+      "break_minutes": 5,
+      "sessions_before_long_break": 2,
+      "setup": ["Choose one admin category", "Set a limit for incoming messages", "Capture anything that needs deeper work in your task list"],
+      "end_prompt": "What needs a proper work block rather than another quick pass?"
+    },
+    {
+      "id": "gentle-reset",
+      "name": "Gentle Reset",
+      "best_for": "Low-capacity days, re-entry after a break, or easing back into a project",
+      "session_minutes": 10,
+      "break_minutes": 5,
+      "sessions_before_long_break": 1,
+      "setup": ["Check in with what your energy allows", "Pick a low-friction task", "Stopping after one session is a valid outcome"],
+      "end_prompt": "What would make the next step easier on future-you?"
+    }
+  ],
+  "use_note": "Durations are optional suggestions, not rules. Change them or skip the timer. Take breaks that suit your body, access needs, and working conditions."
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Brand",
+    "settings": [
+      {
+        "type": "text",
+        "id": "brand_name",
+        "label": "Brand name",
+        "default": "digital deal dude"
+      },
+      {
+        "type": "text",
+        "id": "brand_handle",
+        "label": "Social handle",
+        "default": "@digitaldealdude"
+      },
+      {
+        "type": "color",
+        "id": "color_forest",
+        "label": "Forest",
+        "default": "#26352c"
+      },
+      {
+        "type": "color",
+        "id": "color_lime",
+        "label": "Lime",
+        "default": "#c5f36b"
+      },
+      {
+        "type": "color",
+        "id": "color_canvas",
+        "label": "Canvas",
+        "default": "#faf9f6"
+      }
+    ]
+  }
+]

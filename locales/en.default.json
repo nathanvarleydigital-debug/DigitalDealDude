@@ -1,0 +1,26 @@
+{
+  "general": {
+    "accessibility": {
+      "skip_to_text": "Skip to content"
+    },
+    "search": {
+      "search": "Search",
+      "placeholder": "Find your thing"
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to bag",
+      "sold_out": "Sold out",
+      "quantity": "Quantity"
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "Your bag",
+      "subtotal": "Subtotal",
+      "checkout": "Continue to checkout",
+      "empty": "Your bag is taking a little break."
+    }
+  }
+}

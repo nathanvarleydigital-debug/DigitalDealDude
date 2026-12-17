@@ -1,0 +1,58 @@
+<header class="site-header">
+  <div class="page-width header-inner">
+    <a class="brand" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} home">
+      {% if section.settings.logo != blank %}
+        {{ section.settings.logo | image_url: width: 360 | image_tag: class: 'brand-logo', widths: '120, 180, 240, 360', alt: shop.name }}
+      {% else %}
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-wordmark">{{ settings.brand_name | default: shop.name | escape | newline_to_br }}</span>
+      {% endif %}
+    </a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="SiteNavigation" data-menu-toggle>
+      <span class="visually-hidden">Toggle menu</span>
+      <span class="menu-toggle-lines" aria-hidden="true"></span>
+    </button>
+
+    <nav class="site-nav" id="SiteNavigation" aria-label="Main navigation" data-site-nav>
+      {% for link in section.settings.menu.links %}
+        <a class="nav-link{% if link.active %} is-active{% endif %}" href="{{ link.url }}">{{ link.title | escape }}</a>
+      {% endfor %}
+      <a class="nav-link nav-mobile-search" href="{{ routes.search_url }}">Search</a>
+    </nav>
+
+    <div class="header-actions">
+      <form class="header-search" action="{{ routes.search_url }}" method="get" role="search">
+        <label class="visually-hidden" for="HeaderSearch">Search products</label>
+        <input id="HeaderSearch" type="search" name="q" placeholder="Find your thing" value="{{ search.terms | escape }}">
+        <button type="submit" aria-label="Search">
+          {% render 'icon', name: 'search' %}
+        </button>
+      </form>
+      <a class="cart-link" href="{{ routes.cart_url }}" aria-label="Shopping bag, {{ cart.item_count }} items">
+        {% render 'icon', name: 'bag' %}
+        <span class="cart-link-label">Bag</span>
+        <span class="cart-count" data-cart-count>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

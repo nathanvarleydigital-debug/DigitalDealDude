@@ -1,0 +1,10 @@
+<div class="price{% if product.compare_at_price > product.price %} price-sale{% endif %}">
+  {% if product.price_varies %}
+    <span>{{ product.price_min | money }} – {{ product.price_max | money }}</span>
+  {% else %}
+    <span>{{ product.price | money }}</span>
+  {% endif %}
+  {% if product.compare_at_price > product.price %}
+    <s>{{ product.compare_at_price | money }}</s>
+  {% endif %}
+</div>

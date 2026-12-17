@@ -1,0 +1,58 @@
+<section class="page-width product-main">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span>/</span><a href="{{ product.collections.first.url | default: routes.all_products_collection_url }}">{{ product.collections.first.title | default: 'Shop' | escape }}</a><span>/</span><span>{{ product.title | escape }}</span></nav>
+  <div class="product-layout">
+    <div class="product-gallery">
+      {% if product.featured_image %}
+        {{ product.featured_image | image_url: width: 1600 | image_tag: class: 'product-main-image', widths: '540, 800, 1100, 1400, 1600', sizes: '(min-width: 900px) 55vw, 100vw', fetchpriority: 'high', alt: product.featured_image.alt | default: product.title }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'product-main-image placeholder-image' }}
+      {% endif %}
+      {% if product.media.size > 1 %}
+        <div class="product-thumbnails" aria-label="More product images">
+          {% for media in product.media offset: 1 %}
+            {% if media.preview_image %}
+              {{ media.preview_image | image_url: width: 240 | image_tag: class: 'product-thumbnail', widths: '120, 240', loading: 'lazy', alt: media.alt | default: product.title }}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="product-details">
+      <p class="eyebrow">{{ product.type | default: 'DIGITAL GOOD' | escape }}</p>
+      <h1>{{ product.title | escape }}</h1>
+      <div class="product-detail-price" data-product-price>{{ product.selected_or_first_available_variant.price | money }}</div>
+      {% if product.description != blank %}<div class="product-description rte">{{ product.description }}</div>{% endif %}
+      {% form 'product', product, class: 'product-form' %}
+        {% if product.has_only_default_variant %}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        {% else %}
+          <label class="field-label" for="VariantSelect-{{ section.id }}">Choose an option</label>
+          <select id="VariantSelect-{{ section.id }}" name="id" class="select-input" data-variant-select>
+            {% for variant in product.variants %}
+              <option value="{{ variant.id }}" data-price="{{ variant.price | money | escape }}" data-available="{{ variant.available }}" {% if variant == product.selected_or_first_available_variant %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>
+                {{ variant.title | escape }} — {{ variant.price | money }}{% unless variant.available %} (Sold out){% endunless %}
+              </option>
+            {% endfor %}
+          </select>
+        {% endif %}
+        <label class="field-label" for="Quantity-{{ section.id }}">Quantity</label>
+        <input id="Quantity-{{ section.id }}" class="quantity-input" type="number" name="quantity" value="1" min="1" inputmode="numeric">
+        <button class="button button-dark product-submit" type="submit" name="add" data-product-submit {% unless product.available %}disabled{% endunless %}>
+          {% if product.available %}Add to bag{% else %}Sold out{% endif %} {% render 'icon', name: 'arrow' %}
+        </button>
+      {% endform %}
+      <ul class="product-promises">
+        <li><span>↓</span> Instant digital delivery after checkout</li>
+        <li><span>✓</span> Secure payment, support from real humans</li>
+      </ul>
+      {% if product.vendor != blank %}<p class="product-vendor">Made by {{ product.vendor | escape }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product details",
+  "settings": []
+}
+{% endschema %}

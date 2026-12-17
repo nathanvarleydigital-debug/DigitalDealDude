@@ -1,0 +1,75 @@
+<div class="catalog-facets">
+  <div class="catalog-facets-heading">
+    <span class="eyebrow">REFINE YOUR FIND</span>
+    {% if results.filters.size > 0 %}
+      <a class="facet-reset" href="{{ clear_url }}">Clear all</a>
+    {% endif %}
+  </div>
+  {% for filter in filters %}
+    <details class="facet-group" {% if filter.active_values.size > 0 or filter.min_value.value != blank or filter.max_value.value != blank %}open{% endif %}>
+      <summary>
+        <span>{{ filter.label | escape }}</span>
+        {% if filter.active_values.size > 0 %}
+          <span class="facet-active-count">{{ filter.active_values.size }}</span>
+        {% endif %}
+        <span class="facet-chevron" aria-hidden="true">+</span>
+      </summary>
+      <div class="facet-options">
+        {% case filter.type %}
+          {% when 'list', 'boolean' %}
+            {% for value in filter.values %}
+              <label class="facet-option{% unless value.count > 0 or value.active %} is-disabled{% endunless %}">
+                <input
+                  type="checkbox"
+                  form="{{ form_id }}"
+                  name="{{ value.param_name }}"
+                  value="{{ value.value | escape }}"
+                  {% if value.active %}checked{% endif %}
+                  {% unless value.count > 0 or value.active %}disabled{% endunless %}
+                >
+                <span class="facet-checkbox" aria-hidden="true"></span>
+                <span class="facet-value-label">{{ value.label | escape }}</span>
+                <span class="facet-value-count">{{ value.count }}</span>
+              </label>
+            {% endfor %}
+          {% when 'price_range' %}
+            <div class="price-range">
+              <p>Highest price is {{ filter.range_max | money }}</p>
+              <div class="price-range-fields">
+                <label>
+                  <span>From</span>
+                  <span class="price-input-wrap">
+                    <span>{{ cart.currency.iso_code }}</span>
+                    <input
+                      name="{{ filter.min_value.param_name }}"
+                      form="{{ form_id }}"
+                      type="number"
+                      min="0"
+                      max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                      value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                      placeholder="0"
+                    >
+                  </span>
+                </label>
+                <label>
+                  <span>To</span>
+                  <span class="price-input-wrap">
+                    <span>{{ cart.currency.iso_code }}</span>
+                    <input
+                      name="{{ filter.max_value.param_name }}"
+                      form="{{ form_id }}"
+                      type="number"
+                      min="0"
+                      max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                      value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                      placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                    >
+                  </span>
+                </label>
+              </div>
+            </div>
+        {% endcase %}
+      </div>
+    </details>
+  {% endfor %}
+</div>

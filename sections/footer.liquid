@@ -1,0 +1,33 @@
+<footer class="site-footer">
+  <div class="page-width footer-main">
+    <a class="brand brand-footer" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} home">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span class="brand-wordmark">{{ settings.brand_name | default: shop.name | escape | newline_to_br }}</span>
+    </a>
+    <p class="footer-note">Good digital goods. Better little deals.</p>
+    <nav class="footer-nav" aria-label="Footer navigation">
+      {% for link in section.settings.menu.links %}
+        <a href="{{ link.url }}">{{ link.title | escape }}</a>
+      {% endfor %}
+      <a href="https://instagram.com/digitaldealdude">{{ settings.brand_handle | default: '@digitaldealdude' | escape }}</a>
+    </nav>
+  </div>
+  <div class="page-width footer-bottom">
+    <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</span>
+    <span>Made for your next good idea.</span>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "footer"
+    }
+  ]
+}
+{% endschema %}

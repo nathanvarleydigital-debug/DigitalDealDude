@@ -1,117 +1,594 @@
-
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useMemo, useState } from "react";
 import {
-  PhoneCall,
-  PhoneOff,
-  Mic,
-  MicOff,
-  Video,
-  VideoOff,
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  Download,
+  Headphones,
+  Heart,
+  Menu,
+  Minus,
+  Plus,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
   Sparkles,
-  Wand2,
-  Layers3,
-  Radio,
-  Smile,
+  Star,
+  X,
   Zap,
-  SlidersHorizontal,
-  Volume2,
-  Camera,
-  UserRound,
-  ScanFace,
-  Flame,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
 
-const funnyStickers = [
-  "😂 LOL MODE",
-  "✨ MAIN CHARACTER",
-  "🚀 TURBO CHARM",
-  "🎉 CHAOS CAM",
-  "😎 HERO FILTER",
-  "💥 MAX VIBES",
+const products = [
+  {
+    id: 1,
+    title: "The Creator's Toolkit",
+    category: "Templates",
+    description: "The all-in-one Notion workspace for your next big idea.",
+    price: 24,
+    oldPrice: 39,
+    rating: "4.9",
+    reviews: 284,
+    tag: "BESTSELLER",
+    image:
+      "https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=900&q=85",
+    imageAlt: "Colorful creative design workspace",
+    accent: "bg-[#f1e9ff]",
+  },
+  {
+    id: 2,
+    title: "Studio Sounds Vol. 01",
+    category: "Audio",
+    description: "Forty-eight warm, textured loops to get you in the zone.",
+    price: 18,
+    rating: "5.0",
+    reviews: 136,
+    tag: "NEW DROP",
+    image:
+      "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=900&q=85",
+    imageAlt: "Vibrant lights at a live music show",
+    accent: "bg-[#e2f2ed]",
+  },
+  {
+    id: 3,
+    title: "The Good Brand Guide",
+    category: "Guides",
+    description: "A refreshingly practical guide to building a brand that sticks.",
+    price: 32,
+    oldPrice: 45,
+    rating: "4.8",
+    reviews: 92,
+    tag: "STAFF PICK",
+    image:
+      "https://images.unsplash.com/photo-1545235617-9465d2a55698?auto=format&fit=crop&w=900&q=85",
+    imageAlt: "Minimal design inspiration on a laptop",
+    accent: "bg-[#fff0e2]",
+  },
+  {
+    id: 4,
+    title: "Focus Flow Presets",
+    category: "Software",
+    description: "Make the everyday feel a little more intentional.",
+    price: 12,
+    rating: "4.9",
+    reviews: 178,
+    tag: "INSTANT FAVORITE",
+    image:
+      "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85",
+    imageAlt: "Laptop and desk in a creative studio",
+    accent: "bg-[#e5efff]",
+  },
 ];
 
-const contacts = [
-  { name: "Alex Zero", status: "Available", handle: "@alexzero" },
-  { name: "Sky Redwood", status: "Online", handle: "@skyredwood" },
-  { name: "Nova Pulse", status: "Ready", handle: "@novapulse" },
-];
+const categories = ["Everything", "Templates", "Audio", "Guides", "Software"];
+const money = (amount) => `$${amount.toFixed(2)}`;
 
-function cn(...classes) {
-  return classes.filter(Boolean).join(" ");
-}
+export default function DigitalDealDudeStore() {
+  const [activeCategory, setActiveCategory] = useState("Everything");
+  const [search, setSearch] = useState("");
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [favorites, setFavorites] = useState([]);
+  const [toast, setToast] = useState("");
 
-function makeChirp() {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
-  const ctx = new AudioCtx();
-  const now = ctx.currentTime;
+  const visibleProducts = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return products.filter((product) => {
+      const matchesCategory =
+        activeCategory === "Everything" || product.category === activeCategory;
+      const matchesSearch =
+        !query ||
+        `${product.title} ${product.category} ${product.description}`
+          .toLowerCase()
+          .includes(query);
+      return matchesCategory && matchesSearch;
+    });
+  }, [activeCategory, search]);
 
-  const play = (freq, start, duration, gainValue = 0.08) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = freq;
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, start);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.45, start + duration);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(gainValue, start + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(start);
-    osc.stop(start + duration + 0.02);
-  };
+  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+  const subtotal = cart.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
 
-  play(820, now, 0.12, 0.07);
-  play(1180, now + 0.1, 0.1, 0.06);
-  play(1540, now + 0.2, 0.12, 0.05);
+  function addToCart(product) {
+    setCart((items) => {
+      const existing = items.find((item) => item.id === product.id);
+      return existing
+        ? items.map((item) =>
+            item.id === product.id
+              ? { ...item, quantity: item.quantity + 1 }
+              : item
+          )
+        : [...items, { ...product, quantity: 1 }];
+    });
+    setToast(`${product.title} added to your bag`);
+    window.setTimeout(() => setToast(""), 2400);
+  }
 
-  setTimeout(() => ctx.close(), 900);
-}
+  function changeQuantity(productId, delta) {
+    setCart((items) =>
+      items
+        .map((item) =>
+          item.id === productId
+            ? { ...item, quantity: item.quantity + delta }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  }
 
-function HoloGlow({ className = "" }) {
-  return <div className={cn("pointer-events-none absolute rounded-full blur-3xl opacity-40", className)} />;
-}
+  function toggleFavorite(productId) {
+    setFavorites((items) =>
+      items.includes(productId)
+        ? items.filter((id) => id !== productId)
+        : [...items, productId]
+    );
+  }
 
-function Sticker({ label, active }) {
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: active ? 1 : 0.65, y: 0, scale: active ? 1 : 0.98 }}
-      className={cn(
-        "rounded-full border px-3 py-1.5 text-xs font-medium tracking-wide backdrop-blur-xl",
-        active
-          ? "border-fuchsia-300/40 bg-fuchsia-400/15 text-fuchsia-100 shadow-[0_0_24px_rgba(217,70,239,0.2)]"
-          : "border-white/10 bg-white/5 text-slate-300"
+    <div className="min-h-screen bg-[#faf9f6] text-[#20251f] antialiased">
+      <div className="bg-[#26352c] px-4 py-2.5 text-center text-[11px] font-medium tracking-[0.13em] text-white sm:text-xs">
+        GOOD STUFF, BETTER PRICES <span className="mx-2 text-[#c5f36b]">✳</span>{" "}
+        FREEBIES WITH EVERY ORDER
+      </div>
+
+      <header className="sticky top-0 z-30 border-b border-[#e9e7e1] bg-[#faf9f6]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[76px] max-w-[1320px] items-center justify-between px-5 sm:px-8 lg:px-12">
+          <a href="#" className="flex items-center gap-2.5" aria-label="Digital Deal Dude home">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#c5f36b] text-[#26352c]">
+              <Zap size={21} strokeWidth={2.8} fill="currentColor" />
+            </span>
+            <span className="text-[17px] font-extrabold leading-[0.9] tracking-[-0.06em] sm:text-[19px]">
+              digital
+              <br />
+              deal dude<span className="text-[#82a83b]">.</span>
+            </span>
+          </a>
+
+          <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#646960] md:flex">
+            <a className="transition hover:text-[#20251f]" href="#shop">Shop all</a>
+            <a className="transition hover:text-[#20251f]" href="#story">Our thing</a>
+            <a className="transition hover:text-[#20251f]" href="#newsletter">The good list</a>
+          </nav>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <label className="hidden h-10 items-center gap-2 rounded-full border border-[#e5e3dd] bg-white px-3.5 text-[#777d73] lg:flex">
+              <Search size={16} />
+              <input
+                className="w-[132px] bg-transparent text-xs text-[#20251f] outline-none placeholder:text-[#999d95]"
+                placeholder="Find your thing"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                aria-label="Search products"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="relative grid h-10 w-10 place-items-center rounded-full border border-[#e5e3dd] bg-white transition hover:border-[#26352c]"
+              aria-label={`Open shopping bag, ${cartCount} items`}
+            >
+              <ShoppingBag size={17} />
+              {cartCount > 0 && (
+                <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#c5f36b] px-1 text-[10px] font-bold">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              className="grid h-10 w-10 place-items-center md:hidden"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+        {mobileMenuOpen && (
+          <nav className="border-t border-[#e9e7e1] bg-[#faf9f6] px-6 py-4 md:hidden">
+            <div className="mx-auto flex max-w-[1320px] flex-col gap-4 text-sm">
+              <a href="#shop" onClick={() => setMobileMenuOpen(false)}>Shop all</a>
+              <a href="#story" onClick={() => setMobileMenuOpen(false)}>Our thing</a>
+              <a href="#newsletter" onClick={() => setMobileMenuOpen(false)}>The good list</a>
+              <label className="flex items-center gap-2 border-b border-[#dedcd5] py-2">
+                <Search size={16} />
+                <input
+                  className="w-full bg-transparent outline-none"
+                  placeholder="Search products"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  aria-label="Search products"
+                />
+              </label>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <main>
+        <section className="mx-auto grid max-w-[1320px] gap-8 px-5 pb-14 pt-10 sm:px-8 sm:pb-20 sm:pt-14 lg:grid-cols-[1fr_0.92fr] lg:items-center lg:gap-12 lg:px-12 lg:pb-24 lg:pt-16">
+          <div className="relative z-10">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#dfe8cf] bg-[#f2f7e9] px-3.5 py-2 text-[10px] font-bold tracking-[0.12em] text-[#526c33] sm:text-[11px]">
+              <Sparkles size={13} /> YOUR NEXT FAVORITE THING IS HERE
+            </div>
+            <h1 className="max-w-[660px] text-[clamp(3.6rem,8vw,7.8rem)] font-semibold leading-[0.88] tracking-[-0.085em]">
+              Big ideas.
+              <br />
+              <span className="font-serif font-medium italic tracking-[-0.075em] text-[#789b42]">Little prices.</span>
+            </h1>
+            <p className="mt-7 max-w-[460px] text-[15px] leading-7 text-[#6e736a] sm:text-[17px] sm:leading-8">
+              Digital goods for people making cool things. Thoughtfully picked,
+              easy on the wallet, and ready when you are.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <a
+                href="#shop"
+                className="inline-flex h-[52px] items-center gap-3 rounded-full bg-[#26352c] px-6 text-[13px] font-semibold text-white transition hover:bg-[#394c3e]"
+              >
+                Find your next thing <ArrowRight size={16} />
+              </a>
+              <span className="inline-flex items-center gap-1.5 text-xs text-[#747970]">
+                <Star size={14} fill="#eabf56" stroke="#eabf56" /> 4.9/5 from
+                happy humans
+              </span>
+            </div>
+            <div className="mt-11 flex items-center gap-3">
+              <div className="flex -space-x-2">
+                {["photo-1534528741775-53994a69daeb", "photo-1500648767791-00dcc994a43e", "photo-1531123897727-8f129e1688ce"].map((photo) => (
+                  <img
+                    key={photo}
+                    className="h-8 w-8 rounded-full border-2 border-[#faf9f6] object-cover"
+                    src={`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=100&q=80`}
+                    alt=""
+                  />
+                ))}
+              </div>
+              <span className="text-[11px] text-[#747970]">
+                In good company with <strong className="text-[#343a32]">12k+ makers</strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="relative min-h-[360px] sm:min-h-[470px]">
+            <div className="absolute inset-2 rotate-2 rounded-[28px] bg-[#e8eddf] sm:inset-4 sm:rounded-[36px]" />
+            <div className="absolute inset-0 overflow-hidden rounded-[26px] bg-[#d6ddd0] sm:rounded-[32px]">
+              <img
+                className="h-full w-full object-cover"
+                src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=90"
+                alt="Sunlit creative workspace with plants and a shared desk"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1c2a22]/50 via-transparent to-transparent" />
+            </div>
+            <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-2 text-[10px] font-semibold tracking-wide shadow-sm backdrop-blur sm:left-7 sm:top-7">
+              <span className="h-2 w-2 rounded-full bg-[#95bd55]" /> GOOD THINGS, FOUND
+            </div>
+            <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between text-white sm:bottom-8 sm:left-8 sm:right-8">
+              <div>
+                <p className="mb-1 text-[10px] font-semibold tracking-[0.16em] text-white/75">A LITTLE LESS SCROLLING</p>
+                <p className="font-serif text-[26px] italic sm:text-[34px]">A lot more making.</p>
+              </div>
+              <a
+                href="#shop"
+                className="grid h-11 w-11 place-items-center rounded-full bg-[#c5f36b] text-[#26352c] transition hover:scale-105"
+                aria-label="Explore products"
+              >
+                <ArrowDown size={18} />
+              </a>
+            </div>
+            <div className="absolute -bottom-5 right-5 flex items-center gap-2 rounded-2xl border border-[#eeece6] bg-white px-4 py-3 shadow-[0_8px_35px_rgba(27,34,25,0.08)] sm:-right-3 sm:bottom-9">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-[#f1f6e8] text-[#789b42]"><Download size={17} /></span>
+              <div>
+                <p className="text-[11px] font-semibold">Yours in a click</p>
+                <p className="mt-0.5 text-[10px] text-[#858980]">Instant digital delivery</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="shop" className="scroll-mt-24 border-y border-[#eceae4] bg-white py-14 sm:py-[76px]">
+          <div className="mx-auto max-w-[1320px] px-5 sm:px-8 lg:px-12">
+            <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:flex-row sm:items-end">
+              <div>
+                <p className="mb-3 text-[10px] font-bold tracking-[0.18em] text-[#819c53]">THE GOOD STUFF</p>
+                <h2 className="text-4xl font-semibold tracking-[-0.06em] sm:text-[54px]">Made for your next.</h2>
+                <p className="mt-3 text-sm text-[#747970]">Little upgrades for the things you love doing.</p>
+              </div>
+              <a href="#newsletter" className="hidden items-center gap-2 pb-1 text-xs font-semibold sm:inline-flex">
+                Meet your new favorites <ArrowUpRight size={15} />
+              </a>
+            </div>
+
+            <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {categories.map((category) => (
+                  <button
+                    type="button"
+                    key={category}
+                    onClick={() => setActiveCategory(category)}
+                    className={`rounded-full border px-4 py-2.5 text-[11px] font-medium transition sm:px-5 sm:text-xs ${
+                      activeCategory === category
+                        ? "border-[#26352c] bg-[#26352c] text-white"
+                        : "border-[#e8e6e0] bg-white text-[#656b62] hover:border-[#a6b492]"
+                    }`}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+              <span className="hidden items-center gap-1 text-[11px] text-[#777d73] sm:inline-flex">
+                Curated with care <ChevronDown size={13} />
+              </span>
+            </div>
+
+            {visibleProducts.length ? (
+              <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+                {visibleProducts.map((product) => (
+                  <article key={product.id} className="group">
+                    <div className={`relative aspect-[0.93] overflow-hidden rounded-[18px] ${product.accent}`}>
+                      <img
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                        src={product.image}
+                        alt={product.imageAlt}
+                        loading="lazy"
+                      />
+                      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1.5 text-[9px] font-bold tracking-[0.1em] text-[#42483f] backdrop-blur">
+                        {product.tag}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(product.id)}
+                        aria-label={favorites.includes(product.id) ? `Remove ${product.title} from favorites` : `Add ${product.title} to favorites`}
+                        className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full backdrop-blur transition ${
+                          favorites.includes(product.id)
+                            ? "bg-[#c5f36b] text-[#26352c]"
+                            : "bg-white/90 text-[#454b42] hover:bg-white"
+                        }`}
+                      >
+                        <Heart size={16} fill={favorites.includes(product.id) ? "currentColor" : "none"} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => addToCart(product)}
+                        className="absolute bottom-3 left-3 right-3 flex h-11 translate-y-2 items-center justify-center gap-2 rounded-full bg-white text-xs font-semibold opacity-0 shadow-sm transition duration-200 hover:bg-[#c5f36b] group-hover:translate-y-0 group-hover:opacity-100 focus:translate-y-0 focus:opacity-100"
+                      >
+                        <Plus size={15} /> Add to bag
+                      </button>
+                    </div>
+                    <div className="flex items-start justify-between gap-3 pt-4">
+                      <div>
+                        <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.13em] text-[#8a8e84]">{product.category}</p>
+                        <h3 className="text-[15px] font-semibold tracking-[-0.025em]">{product.title}</h3>
+                        <p className="mt-1.5 max-w-[240px] text-[11px] leading-[1.6] text-[#777d73]">{product.description}</p>
+                        <div className="mt-3 flex items-center gap-1 text-[10px] text-[#767b72]">
+                          <Star size={11} fill="#eabf56" stroke="#eabf56" /> {product.rating} <span className="text-[#b0b2aa]">({product.reviews})</span>
+                        </div>
+                      </div>
+                      <div className="shrink-0 pt-0.5 text-right">
+                        <span className="text-sm font-semibold">{money(product.price)}</span>
+                        {product.oldPrice && <p className="mt-0.5 text-[10px] text-[#9a9d95] line-through">{money(product.oldPrice)}</p>}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => addToCart(product)}
+                      className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#e7e5df] text-[11px] font-semibold transition hover:border-[#26352c] hover:bg-[#26352c] hover:text-white sm:hidden"
+                    >
+                      <Plus size={14} /> Add to bag
+                    </button>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[#dedcd5] py-16 text-center">
+                <Search className="mx-auto mb-3 text-[#9aa08f]" size={23} />
+                <p className="font-semibold">No good stuff found (yet).</p>
+                <p className="mt-1 text-sm text-[#777d73]">Try another search or category.</p>
+                <button
+                  type="button"
+                  className="mt-4 text-xs font-semibold underline underline-offset-4"
+                  onClick={() => { setSearch(""); setActiveCategory("Everything"); }}
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section id="story" className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-24 lg:px-12">
+          <div className="grid overflow-hidden rounded-[24px] bg-[#26352c] md:grid-cols-[0.9fr_1.1fr]">
+            <div className="flex flex-col justify-center px-7 py-10 text-white sm:px-12 sm:py-14 lg:px-[72px]">
+              <p className="mb-4 text-[10px] font-bold tracking-[0.17em] text-[#c5f36b]">A GOOD DEAL, WITH A POINT</p>
+              <h2 className="max-w-[440px] text-[40px] font-medium leading-[1.04] tracking-[-0.065em] sm:text-[56px]">
+                Good finds.
+                <br />
+                <span className="font-serif italic text-[#c5f36b]">Good people.</span>
+              </h2>
+              <p className="mt-5 max-w-[385px] text-sm leading-7 text-white/70">
+                We find independent creators making genuinely useful digital
+                goods, then bring their best work to you for a little less.
+                That&apos;s the whole deal.
+              </p>
+              <a href="#shop" className="mt-7 inline-flex items-center gap-2 text-xs font-semibold text-[#c5f36b]">
+                The good stuff, this way <ArrowRight size={15} />
+              </a>
+            </div>
+            <div className="relative min-h-[250px] md:min-h-[390px]">
+              <img
+                className="absolute inset-0 h-full w-full object-cover"
+                src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=85"
+                alt="Independent creator's bright, plant-filled studio"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-[#26352c]/10" />
+              <div className="absolute bottom-5 right-5 rounded-2xl bg-[#c5f36b] px-4 py-3 sm:bottom-7 sm:right-7">
+                <p className="text-[9px] font-bold tracking-[0.12em]">CREATOR FIRST, ALWAYS</p>
+                <p className="mt-1 text-[11px]">More love for independent makers.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-y border-[#eceae4] bg-white">
+          <div className="mx-auto grid max-w-[1320px] gap-8 px-5 py-8 sm:grid-cols-3 sm:px-8 sm:py-10 lg:px-12">
+            {[
+              { icon: <Download size={18} />, title: "Yours in a click", detail: "Instant downloads, zero waiting." },
+              { icon: <ShieldCheck size={18} />, title: "A safe little checkout", detail: "Secure payment, no funny business." },
+              { icon: <Headphones size={18} />, title: "Real humans here", detail: "Need a hand? We’ve got you." },
+            ].map((item) => (
+              <div className="flex items-center gap-4" key={item.title}>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#f1f5ea] text-[#718d43]">{item.icon}</span>
+                <div>
+                  <h3 className="text-xs font-semibold">{item.title}</h3>
+                  <p className="mt-1 text-[11px] text-[#81867d]">{item.detail}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section id="newsletter" className="bg-[#eff2e8] px-5 py-16 sm:px-8 sm:py-20">
+          <div className="mx-auto max-w-[1320px] text-center">
+            <span className="mx-auto mb-4 grid h-10 w-10 place-items-center rounded-full bg-[#c5f36b] text-[#26352c]"><Sparkles size={17} /></span>
+            <p className="text-[10px] font-bold tracking-[0.18em] text-[#718d43]">OCCASIONALLY EXCELLENT EMAIL</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.06em] sm:text-[46px]">A good deal in your inbox.</h2>
+            <p className="mx-auto mt-3 max-w-[440px] text-sm leading-6 text-[#747970]">
+              New finds, creator stories, and little surprises. No noise, just the good stuff.
+            </p>
+            <form
+              className="mx-auto mt-7 flex max-w-[430px] flex-col gap-2 rounded-full border border-[#dce0d4] bg-white p-1.5 sm:flex-row"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setToast("You're on the list. Watch your inbox!");
+                window.setTimeout(() => setToast(""), 2800);
+                event.currentTarget.reset();
+              }}
+            >
+              <input
+                className="h-11 min-w-0 flex-1 rounded-full bg-transparent px-4 text-xs outline-none placeholder:text-[#999d95]"
+                type="email"
+                placeholder="Your email address"
+                aria-label="Your email address"
+                required
+              />
+              <button type="submit" className="h-11 rounded-full bg-[#26352c] px-5 text-xs font-semibold text-white transition hover:bg-[#394c3e]">
+                Count me in <ArrowRight className="ml-1 inline" size={14} />
+              </button>
+            </form>
+            <p className="mt-3 text-[10px] text-[#92978c]">No spam. Unsubscribe whenever. Pinky promise.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-[#26352c] px-5 py-9 text-white sm:px-8 sm:py-11 lg:px-12">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <a href="#" className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#c5f36b] text-[#26352c]"><Zap size={18} fill="currentColor" /></span>
+            <span className="text-[15px] font-extrabold leading-[0.9] tracking-[-0.06em]">digital<br />deal dude<span className="text-[#c5f36b]">.</span></span>
+          </a>
+          <p className="text-[11px] text-white/55">Good digital goods. Better little deals. © 2026 DigitalDealDude.</p>
+          <div className="flex gap-5 text-[11px] text-white/75">
+            <a href="#shop" className="transition hover:text-[#c5f36b]">Shop</a>
+            <a href="mailto:hello@digitaldealdude.com" className="transition hover:text-[#c5f36b]">Say hello</a>
+            <a href="https://instagram.com/digitaldealdude" className="transition hover:text-[#c5f36b]">@digitaldealdude</a>
+          </div>
+        </div>
+      </footer>
+
+      <div
+        className={`fixed inset-0 z-40 transition ${cartOpen ? "visible bg-[#162017]/35" : "invisible bg-transparent"}`}
+        onClick={() => setCartOpen(false)}
+        aria-hidden={!cartOpen}
+      >
+        <aside
+          role="dialog"
+          aria-modal="true"
+          aria-label="Shopping bag"
+          onClick={(event) => event.stopPropagation()}
+          className={`absolute right-0 top-0 flex h-full w-full max-w-[440px] flex-col bg-[#faf9f6] shadow-2xl transition-transform duration-300 ${cartOpen ? "translate-x-0" : "translate-x-full"}`}
+        >
+          <div className="flex items-center justify-between border-b border-[#e9e7e1] px-6 py-5">
+            <div>
+              <h2 className="text-lg font-semibold tracking-[-0.04em]">Your bag <span className="text-[#8b9086]">({cartCount})</span></h2>
+              <p className="mt-1 text-[11px] text-[#7b8077]">Good things are just a click away.</p>
+            </div>
+            <button type="button" onClick={() => setCartOpen(false)} className="grid h-9 w-9 place-items-center rounded-full border border-[#e5e3dd]" aria-label="Close shopping bag"><X size={17} /></button>
+          </div>
+          {cart.length ? (
+            <>
+              <div className="flex-1 overflow-y-auto px-6">
+                {cart.map((item) => (
+                  <div key={item.id} className="flex gap-4 border-b border-[#e9e7e1] py-5">
+                    <img className="h-[88px] w-[88px] rounded-xl object-cover" src={item.image} alt={item.imageAlt} />
+                    <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
+                      <div className="flex justify-between gap-2">
+                        <div>
+                          <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[#898e84]">{item.category}</p>
+                          <h3 className="mt-1 text-sm font-semibold">{item.title}</h3>
+                        </div>
+                        <span className="text-xs font-semibold">{money(item.price * item.quantity)}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] text-[#7b8077]">Instant digital download</span>
+                        <div className="flex items-center gap-2 rounded-full border border-[#e5e3dd] px-1.5 py-1">
+                          <button type="button" onClick={() => changeQuantity(item.id, -1)} className="grid h-5 w-5 place-items-center" aria-label={`Remove one ${item.title}`}><Minus size={12} /></button>
+                          <span className="w-3 text-center text-[10px]">{item.quantity}</span>
+                          <button type="button" onClick={() => changeQuantity(item.id, 1)} className="grid h-5 w-5 place-items-center" aria-label={`Add one ${item.title}`}><Plus size={12} /></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="border-t border-[#e9e7e1] bg-white px-6 py-5">
+                <div className="mb-4 flex justify-between text-sm"><span>Subtotal</span><strong>{money(subtotal)}</strong></div>
+                <p className="mb-4 text-[10px] text-[#7b8077]">Digital delivery is always free. Taxes calculated at checkout.</p>
+                <button type="button" onClick={() => setToast("Checkout is coming soon!")} className="flex h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#26352c] text-xs font-semibold text-white transition hover:bg-[#394c3e]">
+                  Continue to checkout <ArrowRight size={15} />
+                </button>
+                <button type="button" onClick={() => setCartOpen(false)} className="mt-3 w-full py-2 text-[11px] font-medium text-[#747970] underline underline-offset-4">Keep browsing</button>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
+              <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-[#eff2e8] text-[#718d43]"><ShoppingBag size={22} /></span>
+              <p className="font-semibold">Your bag is taking a little break.</p>
+              <p className="mt-2 text-xs leading-5 text-[#7b8077]">Let’s find it something good to carry.</p>
+              <button type="button" onClick={() => setCartOpen(false)} className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#26352c] px-5 text-xs font-semibold text-white">Explore the shop <ArrowRight size={14} /></button>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {toast && (
+        <div role="status" className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#26352c] px-5 py-3 text-xs font-medium text-white shadow-xl">
+          <Check size={15} className="text-[#c5f36b]" /> {toast}
+        </div>
       )}
-    >
-      {label}
-    </motion.div>
+    </div>
   );
 }
-
-export default function ZeroFoundationHoloCallDashboard() {
-  const localVideoRef = useRef(null);
-  const streamRef = useRef(null);
-  const [cameraOn, setCameraOn] = useState(true);
-  const [micOn, setMicOn] = useState(true);
-  const [glow, setGlow] = useState([70]);
-  const [blur, setBlur] = useState([0]);
-  const [saturate, setSaturate] = useState([120]);
-  const [pulse, setPulse] = useState([55]);
-  const [remoteReady, setRemoteReady] = useState(false);
-  const [isCalling, setIsCalling] = useState(false);
-  const [selectedSticker, setSelectedSticker] = useState(funnyStickers[1]);
-  const [hologramMode, setHologramMode] = useState(true);
